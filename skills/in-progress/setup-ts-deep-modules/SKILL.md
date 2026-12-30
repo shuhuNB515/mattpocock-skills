@@ -58,7 +58,7 @@ Copy [`dependency-cruiser.config.cjs`](./dependency-cruiser.config.cjs) to the r
 
 ### 4. Wire it into the checks
 
-- Add a `lint:boundaries` script: `depcruise <packages-root>` (or `depcruise src`).
+- Add a `lint:boundaries` script that cruises the whole source tree: `depcruise src` (or `depcruise .` when there is no `src/`). Don't cruise only `<packages-root>`: the app-code boundary only fails when app code outside the packages is cruised too.
 - Fold it into the repo's umbrella check command, the one that already runs typecheck (e.g. a `check` / `ci` / `validate` script). Do **not** touch `tsconfig` or add path aliases.
 - If there is no umbrella script, add `lint:boundaries` and tell the user to include it in CI.
 
@@ -82,9 +82,10 @@ This is the completion criterion for the whole skill: a config that doesn't fail
 
 1. Run `lint:boundaries`. It must **pass** on the clean example.
 2. Temporarily add a deep import to `tests/example.test.ts` (e.g. `import { thing } from "../lib/impl"`). Run `lint:boundaries` again; it must **fail** with `tests-through-entrypoints`.
-3. Revert the deep import. Run once more, and it must **pass**.
+3. Revert that import. Temporarily add a deep import from app code outside the packages root (e.g. a file that imports `<packages-root>/example/lib/impl`). Run `lint:boundaries`; it must **fail** with `entrypoint-boundary-from-app`.
+4. Revert the app-code import. Run once more, and it must **pass**.
 
-**Done when:** you have observed a pass, then a fail on the deep import, then a pass again. If step 2 does not fail, the rules are not wired correctly, so fix before finishing. If the run reports 0 modules cruised, dependency-cruiser can't parse the project's TypeScript version: `npx depcruise --info` shows the supported range.
+**Done when:** you have observed a pass, then a fail on the test deep import, then a fail on the app-code deep import, then a pass again. If either deep import does not fail, the rules are not wired correctly, so fix before finishing. If the run reports 0 modules cruised, dependency-cruiser can't parse the project's TypeScript version: `npx depcruise --info` shows the supported range.
 
 ### 7. Document the convention
 
