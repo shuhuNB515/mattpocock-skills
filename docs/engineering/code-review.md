@@ -58,7 +58,7 @@ The recommended answer is to turn off Claude Code's built-in skills: set `"disab
 
 **Its sub-agents keep invoking `/code-review` again and spawn more agents.**
 
-This is a known open bug. Several people have reproduced it, in more than one harness. The Standards and Spec prompts do not forbid delegation, so a sub-agent can find the skill again and fan out again. One report reached more than 50 agents. The fix people have applied on forks is one line appended to both sub-agent briefs: "Do not invoke `/code-review` or spawn additional agents: perform this review directly." Some prefer to handle it at the harness level so every skill inherits the guard. Neither is in the shipped skill yet. If you run this unattended, watch the agent count.
+This is out of scope for the skill, by design. Several people reproduced it, in more than one harness, and [#573](https://github.com/mattpocock/skills/issues/573) was closed as not planned: the harness owns which skills a sub-agent can reach and how deep nesting can go, so the guard belongs there ([`.out-of-scope/subagent-recursion.md`](https://github.com/mattpocock/skills/blob/main/.out-of-scope/subagent-recursion.md)). The Standards and Spec prompts do not forbid delegation, so a sub-agent can find the skill again and fan out again; one report reached more than 50 agents. If it happens, report it to your harness. A local workaround for a fork is one line appended to both sub-agent briefs: "Do not invoke `/code-review` or spawn additional agents: perform this review directly." If you run this unattended, watch the agent count.
 
 **Should I run it in the same [session](https://www.aihero.dev/ai-coding-dictionary/session) that wrote the code?**
 
