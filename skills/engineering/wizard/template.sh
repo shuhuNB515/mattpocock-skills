@@ -116,7 +116,7 @@ ask() {
   [[ -n "$current" ]] && p+="$s$DIM$e[Enter keeps current]$s$RESET$e "
   while :; do
     input=""
-    read -e -r -p "$p" input || rc=1
+    IFS= read -e -r -p "$p" input || rc=1
     (( existing_rc == 2 && !rc )) && [[ -z "$input" ]] || break
     warn "couldn't read the saved $key in $ENV_FILE, so enter it again"
   done
@@ -125,18 +125,26 @@ ask() {
   printf -v "$key" '%s' "$input"
 }
 
-# ask_secret KEY "Prompt" is like ask, but input is hidden.
+# ask_secret KEY "Prompt" is like ask, but input is hidden. The value may span
+# multiple lines (a PEM key, a service-account JSON): paste it, then press Enter
+# on an empty line to finish. A single-line value takes one extra Enter.
 ask_secret() {
-  local key="$1" prompt="$2" current input rc=0 existing_rc=0
+  local key="$1" prompt="$2" current input line got rc=0 existing_rc=0
   current=$(_existing "$key") || existing_rc=$?
   while :; do
     if [[ -n "$current" ]]; then
-      printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
+      printf '  %s%s%s %s[Enter keeps current; paste multi-line, then an empty line]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
     else
-      printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
+      printf '  %s%s%s %s[paste multi-line, then an empty line]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
     fi
-    input=""
-    read -rs input || rc=1
+    input="" rc=0
+    got=0
+    while IFS= read -rs line || [[ -n "$line" ]]; do
+      got=1
+      [[ -z "$line" ]] && break
+      input+="${input:+$'\n'}$line"
+    done
+    (( got )) || rc=1
     printf '\n'
     (( existing_rc == 2 && !rc )) && [[ -z "$input" ]] || break
     warn "couldn't read the saved $key in $ENV_FILE, so enter it again"
