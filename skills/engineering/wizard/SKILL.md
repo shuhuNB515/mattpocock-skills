@@ -20,6 +20,8 @@ Work out every manual step the human must take and every value that gets capture
 - For setup: `.env`, `.env.example`, `.env.*`, `README`, `docker-compose*`, framework config, and `.github/workflows/*` (every `secrets.*` / `vars.*` reference is a value the wizard must produce).
 - For a migration or transition: the current state, the target state, and the irreversible actions between them.
 
+For a migration or cutover, define the interruption contract before writing stages: what partial state looks like, how the script reports it, how to roll back or resume, and whether a blind re-run is safe. If state lives only in the process and is not durably recorded, say so in the script and tell the human not to re-run blindly; the banner must not promise resumability.
+
 Then show the user the ordered list of stages and the values each produces, and confirm: they may add, drop, or reorder.
 
 **Done when:** every stage is named in order, and for each captured value you know (a) where the human gets it, (b) where it's written (`.env`, a GitHub secret, both, or nowhere; some stages are pure actions), and (c) whether it's secret (hidden entry) or public.
