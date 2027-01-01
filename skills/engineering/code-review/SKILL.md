@@ -57,7 +57,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+Issue both sub-agent calls together, in the foreground, and aggregate the reports they return. Where the harness lets you choose a sub-agent's model and reasoning effort, run both reviewers at its most capable model and a high effort, whatever the session's own level.
 
 **Standards sub-agent prompt** should include:
 
