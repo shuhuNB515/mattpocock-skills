@@ -6,9 +6,10 @@
 # Usage:
 #   bash hitl-loop.template.sh
 #
-# Two helpers:
-#   step "<instruction>"          → show instruction, wait for Enter
-#   capture VAR "<question>"      → show question, read response into VAR
+# Three helpers:
+#   step "<instruction>"             → show instruction, wait for Enter
+#   capture VAR "<question>"         → show question, read one response line into VAR
+#   capture_multiline VAR "<question>" → read lines into VAR until an empty line
 #
 # At the end, captured values are printed as KEY=VALUE for the agent to parse.
 #
@@ -25,7 +26,19 @@ step() {
 capture() {
   local var="$1" question="$2" answer
   printf '\n>>> %s\n' "$question"
-  read -r -p "    > " answer
+  IFS= read -r -p "    > " answer
+  printf -v "$var" '%s' "$answer"
+}
+
+capture_multiline() {
+  local var="$1" question="$2" answer="" line
+  printf '\n>>> %s\n' "$question"
+  printf '    (paste or type; finish with an empty line)\n'
+  printf '    > '
+  while IFS= read -r line; do
+    [[ -z "$line" ]] && break
+    answer+="${answer:+$'\n'}$line"
+  done
   printf -v "$var" '%s' "$answer"
 }
 
@@ -35,7 +48,7 @@ step "Open the app at http://localhost:3000 and sign in."
 
 capture ERRORED "Click the 'Export' button. Did it throw an error? (y/n)"
 
-capture ERROR_MSG "Paste the error message (or 'none'):"
+capture_multiline ERROR_MSG "Paste the error message (or 'none'):"
 
 # --- edit above ---------------------------------------------------------
 
