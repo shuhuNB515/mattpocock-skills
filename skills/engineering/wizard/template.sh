@@ -148,9 +148,14 @@ ask_secret() {
 
 # write_env KEY VALUE upserts KEY='VALUE' into ENV_FILE (replaces any existing
 # line) and sets $KEY. Idempotent. Creates ENV_FILE at mode 0600; writes through
-# a symlink and keeps an existing file's mode.
+# a symlink and keeps an existing file's mode. Fails without writing when VALUE
+# contains a newline.
 write_env() {
   local key="$1" value="$2" tmp sq="'\\''"
+  if [[ "$value" == *$'\n'* ]]; then
+    printf '  %s✗ %s contains a newline; .env holds one value per line, so nothing was written%s\n' "$YELLOW" "$key" "$RESET" >&2
+    return 1
+  fi
   [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
   tmp=$(mktemp)
   grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || true
