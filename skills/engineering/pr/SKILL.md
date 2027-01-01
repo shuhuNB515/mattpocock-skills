@@ -11,6 +11,8 @@ metadata:
 
 Use this template for writing the PR body:
 
+**Repository format first.** Where the repo prescribes a body, through its instructions (`AGENTS.md`) or a PR/MR template it ships (e.g. `.gitlab/merge_request_templates/`, `.github/`), follow that structure, checklists included, and fill every heading it asks for. Fit the material below into it, and add `Merge Danger` as a final section where it has no place for it.
+
 ```markdown
 ## Summary
 
