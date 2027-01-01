@@ -19,7 +19,7 @@ const failures = [];
 
 for (const file of skillFiles(join(root, "skills"))) {
   const where = relative(root, file);
-  const match = readFileSync(file, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const match = readFileSync(file, "utf8").match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
   if (!match) {
     failures.push(`${where}: no frontmatter block`);
     continue;
